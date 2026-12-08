@@ -1,5 +1,5 @@
 # =====================================================================
-#  [쓰레드 03] 경쟁 상태(Race Condition)와 Lock  (학생용)
+#  [쓰레드 03] 경쟁 상태(Race Condition)와 Lock  
 # =====================================================================
 #  📌 시나리오: 잔액 100원 통장에서 5명이 동시에 100원씩 출금
 #     올바른 결과: 1명만 성공, 잔액 0원
@@ -26,12 +26,22 @@ class BankAccount:
         #   ② time.sleep(0.01)          ← 은행 처리 시간 (이 사이에 다른 쓰레드가 끼어듦)
         #   ③ self.balance -= amount → True 반환
         #   잔액 부족이면 False
-        pass
+        if self.balance >= amount:
+            time.sleep(0.01)
+            self.balance -= amount
+            return True
+        return False
 
     def withdraw_safe(self, amount: int) -> bool:
         # TODO 2: TODO 1과 같은 코드를 with self.lock: 블록 안에 넣기
         #   with 블록 = 들어갈 때 acquire(), 나올 때 release() (에러가 나도 자동 해제)
-        pass
+        with self.lock:
+            if self.balance >= amount:
+                time.sleep(0.01)
+                self.balance -= amount
+                return True
+            return False
+
 
 
 def run(method_name: str) -> None:
@@ -63,7 +73,8 @@ counter_lock = threading.Lock()
 def add_million() -> None:
     global counter
     # TODO 3: 1,000,000번 반복하며 counter += 1  (counter_lock으로 보호)
-    pass
+    for _ in range(1_000_000):
+                  counter +=1 
 
 print("[3] counter += 1 (Lock으로 보호)")
 threads = [threading.Thread(target=add_million) for _ in range(4)]
